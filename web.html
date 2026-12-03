@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cybersecurity Awareness &amp; IT-OT Security Survey Dashboard</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js & SheetJS (XLSX) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#1e3a8a'
+            },
+            emerald: {
+              600: '#059669',
+              500: '#10b981',
+              50: '#ecfdf5'
+            }
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+            cardHover: '0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    section[id] {
+      scroll-margin-top: 76px;
+    }
+
+    .dashboard-card {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dashboard-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 330px;
+    }
+
+    @media (max-width: 640px) {
+      .chart-container {
+        height: 270px;
+      }
+    }
+
+    /* Custom subtle scrollbar for horizontal nav on small screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Hidden File Input for Excel / CSV Import -->
+  <input
+    type="file"
+    id="excelFileInput"
+    accept=".xlsx,.xls,.csv"
+    class="hidden"
+    aria-label="Import survey Excel or CSV file"
+  />
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Mark -->
+        <a href="#home" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5.25-3.5 9.74-7 11-3.5-1.26-7-5.75-7-11V7l7-4z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.7 1.7 3.3-3.7" />
+            </svg>
+          </div>
+          <span class="font-semibold text-sm text-slate-900 tracking-tight hidden sm:inline">
+            IT-OT Cyber Survey
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links in Exact Requested Order -->
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1">
+          <a href="#home" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Home</a>
+          <a href="#about-group" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">About Group</a>
+          <a href="#about-company" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">About Company &amp; Survey</a>
+          <a href="#analysis" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Analysis</a>
+          <a href="#highlights" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Graph Highlights</a>
+          <a href="#conclusions" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Conclusions</a>
+          <a href="#challenges" class="nav-link px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Survey Challenges</a>
+        </nav>
+
+        <!-- Action Buttons & Mobile Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="triggerFileImport()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span>Import Survey Data</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            onclick="toggleMobileMenu()"
+            class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Navigation Drawer -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-100">
+        <div class="flex flex-wrap gap-1.5 pt-2">
+          <a href="#home" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Home</a>
+          <a href="#about-group" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">About Group</a>
+          <a href="#about-company" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">About Company &amp; Survey</a>
+          <a href="#analysis" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Analysis</a>
+          <a href="#highlights" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Graph Highlights</a>
+          <a href="#conclusions" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Conclusions</a>
+          <a href="#challenges" onclick="closeMobileMenu()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Survey Challenges</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Status Banner for Imported / Demo Dataset Notification -->
+  <div id="statusToast" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div id="statusToastInner" class="rounded-lg border px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-3 bg-emerald-50 border-emerald-200 text-emerald-900">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+        <span id="statusToastText">Sample dataset loaded (48 respondents across 15 questions).</span>
+      </div>
+      <button type="button" onclick="hideStatusToast()" class="text-xs font-medium underline opacity-80 hover:opacity-100 cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- 1. HERO / HOME SECTION (#home) -->
+    <section id="home" class="dashboard-card p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Bajaj College of Science OJT &middot; Softsense Technoserve (I) Pvt. Ltd.</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-bold text-slate-900 tracking-tight leading-snug">
+            Cybersecurity Awareness &amp; IT-OT Security Survey Dashboard
+          </h1>
+
+          <p class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed">
+            A survey-based analysis of cybersecurity practices, risks, and service requirements among manufacturing and trading organizations.
+          </p>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            This dashboard presents survey findings on cybersecurity awareness, IT-OT convergence, cyber incidents, compliance readiness, and the need for professional cybersecurity services. It helps identify security gaps and recommend practical solutions for manufacturing and trading organizations.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a
+              href="#analysis"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors"
+            >
+              <span>View Analysis</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+
+            <button
+              type="button"
+              onclick="triggerFileImport()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+              </svg>
+              <span>Import Excel Data</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="downloadSampleCsv()"
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              title="Download a sample CSV template formatted for all 15 questions"
+            >
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+              </svg>
+              <span>Sample CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Side Summary Box inside Hero -->
+        <div class="lg:w-72 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Dataset</span>
+            <span id="datasetSourceBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+              Demo Data
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+              <div class="text-[11px] text-slate-500">Respondents</div>
+              <div id="heroRespondentCount" class="text-lg font-bold text-slate-900">48</div>
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-lg p-2.5">
+              <div class="text-[11px] text-slate-500">Survey Scope</div>
+              <div class="text-lg font-bold text-slate-900">15 Qs</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-normal">
+            Supports <code class="text-slate-700 font-medium">.xlsx</code>, <code class="text-slate-700 font-medium">.xls</code>, and <code class="text-slate-700 font-medium">.csv</code> files with automatic percentage &amp; count calculation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT GROUP SECTION (#about-group) -->
+    <section id="about-group" class="space-y-4">
+      <div class="dashboard-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">About Our Group</h2>
+          <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md w-fit">
+            5 OJT Interns &middot; Bajaj College of Science
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Our team consists of five OJT students from Bajaj College of Science, currently interning at Softsense Technoserve Private Limited. Each member contributed to the survey, website development, data analysis, conclusion, and presentation of the cybersecurity awareness study.
+        </p>
+      </div>
+
+      <!-- 5 Team Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Card 1 -->
+        <article class="dashboard-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-semibold flex items-center justify-center">KM</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">01</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Kashish Mendhe</h3>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">Role: Team Leader</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+            <span class="font-medium text-slate-800">Contribution:</span> Led the group, coordinated the survey process, managed data collection, reviewed the final report, and ensured timely completion of the project.
+          </p>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="dashboard-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-8 h-8 rounded-lg bg-blue-900 text-white text-xs font-semibold flex items-center justify-center">SB</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">02</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Shreyash Bhaisare</h3>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">Role: Website Designer</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+            <span class="font-medium text-slate-800">Contribution:</span> Designed and developed the survey dashboard website, created the layout, integrated graphs, and made the website user-friendly and responsive.
+          </p>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="dashboard-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-8 h-8 rounded-lg bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center">VB</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">03</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Vaishnavi Bhute</h3>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">Role: Data &amp; Graph Analyst</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+            <span class="font-medium text-slate-800">Contribution:</span> Analyzed survey responses, prepared detailed graphs, calculated percentages, identified trends, and explained the findings clearly.
+          </p>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="dashboard-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-8 h-8 rounded-lg bg-slate-700 text-white text-xs font-semibold flex items-center justify-center">U</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">04</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Unati</h3>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">Role: Conclusion &amp; Summary Writer</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+            <span class="font-medium text-slate-800">Contribution:</span> Prepared the final survey summary, interpreted the results, and wrote meaningful conclusions based on the survey data.
+          </p>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="dashboard-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-8 h-8 rounded-lg bg-slate-800 text-white text-xs font-semibold flex items-center justify-center">HW</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">05</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Harshwardhan Wankar</h3>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">Role: Survey Challenges &amp; Support</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+            <span class="font-medium text-slate-800">Contribution:</span> Managed survey challenges, coordinated with respondents, handled data collection issues, and helped overcome difficulties during the survey process.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT COMPANY & SURVEY SECTION (#about-company) -->
+    <section id="about-company" class="dashboard-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">About Softsense Technoserve &amp; the Survey</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Internship Host Organization &amp; Research Scope</p>
+        </div>
+        <a
+          href="https://docs.google.com/forms/d/e/1FAIpQLSdWx80ciZhankZTzD4h_nRxeTKxlDKzl3rJeNvYa__41wS_yA/viewform?usp=dialog"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors w-fit shrink-0"
+        >
+          <span>View Survey Form</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Column: Company Narrative & Survey Purpose -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Company Profile</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Softsense Technoserve (I) Pvt. Ltd. is a cybersecurity company based in Nagpur, Maharashtra. It provides cybersecurity services, training, auditing, penetration testing, digital forensics, and cyber awareness programs. The company has over 25 years of experience and established India’s first Cyber Range Lab in Nagpur in 2018. Softsense works with students, professionals, enterprises, and government organizations to build a safer digital future.
+            </p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-1.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Survey Purpose</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              This survey was conducted to understand cybersecurity awareness, digital technology usage, cyber threats, IT-OT security challenges, compliance needs, and cybersecurity service requirements among manufacturing and trading organizations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Structured Organization Facts -->
+        <div class="lg:col-span-5 bg-slate-50/70 border border-slate-200 rounded-xl p-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Organization Facts</h3>
+          <dl class="divide-y divide-slate-200/80 text-xs">
+            <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="font-medium text-slate-500">Company name</dt>
+              <dd class="font-semibold text-slate-900 sm:text-right">Softsense Technoserve (I) Pvt. Ltd.</dd>
+            </div>
+            <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="font-medium text-slate-500">Industry</dt>
+              <dd class="font-semibold text-slate-900 sm:text-right">Cybersecurity</dd>
+            </div>
+            <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="font-medium text-slate-500">Headquarters</dt>
+              <dd class="font-semibold text-slate-900 sm:text-right">Nagpur, Maharashtra</dd>
+            </div>
+            <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="font-medium text-slate-500">Established</dt>
+              <dd class="font-semibold text-slate-900 sm:text-right">2000</dd>
+            </div>
+            <div class="py-2 flex flex-col gap-1">
+              <dt class="font-medium text-slate-500">Key services</dt>
+              <dd class="text-slate-800 leading-relaxed">Cybersecurity auditing, VAPT, penetration testing, red teaming, digital forensics, incident response, cloud security, cybersecurity training</dd>
+            </div>
+            <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="font-medium text-slate-500">Special feature</dt>
+              <dd class="font-medium text-slate-900 sm:text-right">India’s first Cyber Range Lab / Smart City simulator in Nagpur</dd>
+            </div>
+            <div class="py-2 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="font-medium text-slate-500">Website</dt>
+              <dd class="sm:text-right">
+                <a href="https://softsense.ind.in/" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline">
+                  https://softsense.ind.in/
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SURVEY OVERVIEW / TOTAL RESPONDENTS SECTION (#overview) -->
+    <section id="overview" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Survey Overview</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Summary of respondent volume, survey coverage, and maturity distribution</p>
+        </div>
+        <button
+          type="button"
+          onclick="resetToDemoData()"
+          class="text-xs font-medium text-slate-600 hover:text-slate-900 underline w-fit cursor-pointer"
+        >
+          Reset to Demo Data
+        </button>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- KPI 1: Total Respondents -->
+        <div class="dashboard-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">Total Respondents</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiTotalRespondents" class="text-2xl font-bold text-slate-900">48</div>
+          <p class="text-[11px] text-slate-500 mt-1">Manufacturing &amp; trading firms</p>
+          <div class="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-slate-900 rounded-full w-full"></div>
+          </div>
+        </div>
+
+        <!-- KPI 2: 15 Cybersecurity Questions -->
+        <div class="dashboard-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">15 Cybersecurity Questions</span>
+            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-900 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900">15 / 15</div>
+          <p class="text-[11px] text-slate-500 mt-1">Threats, IT-OT, audits &amp; budget</p>
+          <div class="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-800 rounded-full w-full"></div>
+          </div>
+        </div>
+
+        <!-- KPI 3: High-Security Habits -->
+        <div class="dashboard-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">High-Security Habits</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiHighHabits" class="text-2xl font-bold text-emerald-700">28%</div>
+          <p class="text-[11px] text-slate-500 mt-1">Average share of top-tier practices</p>
+          <div class="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="barHighHabits" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 28%"></div>
+          </div>
+        </div>
+
+        <!-- KPI 4: Moderate / Mixed Adoption -->
+        <div class="dashboard-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">Moderate / Mixed Adoption</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiModerateAdoption" class="text-2xl font-bold text-slate-900">37%</div>
+          <p class="text-[11px] text-slate-500 mt-1">Occasional or partial adoption</p>
+          <div class="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="barModerateAdoption" class="h-full bg-slate-600 rounded-full transition-all duration-300" style="width: 37%"></div>
+          </div>
+        </div>
+
+        <!-- KPI 5: Risk / Awareness Gap -->
+        <div class="dashboard-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">Risk / Awareness Gap</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-blue-900 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiRiskGap" class="text-2xl font-bold text-blue-900">35%</div>
+          <p class="text-[11px] text-slate-500 mt-1">Organizations needing targeted support</p>
+          <div class="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="barRiskGap" class="h-full bg-blue-900 rounded-full transition-all duration-300" style="width: 35%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Explanation Card -->
+      <div class="dashboard-card px-5 py-3.5 bg-white">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          The overall results show the current cybersecurity maturity level of respondents. High-security habits indicate strong awareness and implementation, while risk gaps highlight areas where organizations need training, audits, and professional cybersecurity support.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. DETAILED ANALYSIS GRAPHS SECTION (#analysis) -->
+    <section id="analysis" class="dashboard-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Detailed Analysis Graphs</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Select Overall Analysis or any single survey question to view its dedicated chart and breakdown</p>
+        </div>
+
+        <!-- Dropdown Selector Labeled "Select Survey Question" -->
+        <div class="w-full md:w-[440px]">
+          <label for="questionSelector" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Select Survey Question
+          </label>
+          <select
+            id="questionSelector"
+            onchange="handleQuestionChange(this.value)"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+          >
+            <option value="overall">Overall Analysis</option>
+            <!-- 15 Questions populated cleanly via JavaScript -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Question / View Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 id="activeChartTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+          Overall Analysis — Cybersecurity Readiness &amp; Adoption Across All 15 Questions
+        </h3>
+        <span id="activeChartMeta" class="text-xs font-medium text-slate-500 shrink-0">
+          Base: 48 Respondents
+        </span>
+      </div>
+
+      <!-- Single Active Chart + Option Breakdown Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 bg-slate-50/60 border border-slate-200/80 rounded-xl p-3 sm:p-4">
+          <div class="chart-container">
+            <canvas id="activeSurveyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <span id="breakdownHeaderLabel" class="text-xs font-semibold text-slate-700">Response Breakdown</span>
+              <span class="text-[11px] text-slate-500">Count &amp; Share</span>
+            </div>
+            <div id="breakdownList" class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandatory 2-Line Insight Below Every Graph -->
+      <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-4 py-3">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 mb-0.5">Key Insight</div>
+        <p id="activeChartInsight" class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+          Survey respondents show strong recognition of cyber risk and downtime impact, yet structured security controls like regular audits, OT segmentation, and formal incident response remain under-adopted. Targeted guidance and affordable health check-ups represent practical entry points for improvement.
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. GRAPH HIGHLIGHTS SECTION (#highlights) -->
+    <section id="highlights" class="space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Graph Highlights</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Key takeaways across threat exposure, IT-OT adoption, audits, service demand, and budgets</p>
+      </div>
+
+      <div id="highlightsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically from active dataset -->
+      </div>
+    </section>
+
+    <!-- 7. CONCLUSIONS SECTION (#conclusions) -->
+    <section id="conclusions" class="dashboard-card p-5 sm:p-6 space-y-5">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Conclusions</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Overall findings and strategic recommendations for manufacturing and trading operations</p>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <p>
+          The survey highlights that cybersecurity is becoming increasingly important for manufacturing and trading organizations due to growing digital adoption, cyber threats, IT-OT integration, and the risk of production downtime, data theft, and financial fraud. While some organizations follow strong security practices, many still need better awareness, regular audits, secure remote access, patch management, backups, and professional cybersecurity support.
+        </p>
+        <p>
+          The results indicate a clear need for targeted cybersecurity awareness programs, OT security audits, VAPT, ransomware protection, compliance support, and incident-response readiness. Professional cybersecurity assistance can help organizations reduce downtime, protect intellectual property, maintain business continuity, and improve brand reputation.
+        </p>
+      </div>
+
+      <!-- 4 Required Conclusion Points -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="w-6 h-6 rounded-md bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+            Cybersecurity is highly important for production continuity and IP protection.
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+            Many organizations face gaps in IT-OT segmentation, remote access security, and legacy system protection.
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+            Regular audits, VAPT, patch management, endpoint protection, and secure backups are essential.
+          </p>
+        </div>
+
+        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="w-6 h-6 rounded-md bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+          <p class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+            Professional cybersecurity services can reduce downtime, improve compliance, and protect business reputation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SURVEY CHALLENGES SECTION (#challenges) -->
+    <section id="challenges" class="space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Survey Challenges &amp; How We Overcame Them</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Practical field obstacles encountered during data collection and our resolution approach</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Challenge 1 -->
+        <article class="dashboard-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">1. Low Response Rate</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Challenge 01</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="font-semibold text-slate-800">Challenge:</span> Some organizations were hesitant to share cybersecurity-related information.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
+            <span class="font-semibold text-emerald-700">Solution:</span> We explained the purpose of the survey, assured data confidentiality, and clearly communicated that responses would be used only for academic analysis.
+          </p>
+        </article>
+
+        <!-- Challenge 2 -->
+        <article class="dashboard-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">2. Lack of Cybersecurity Awareness</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Challenge 02</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="font-semibold text-slate-800">Challenge:</span> Some respondents were not familiar with terms such as VAPT, OT security, SOC, compliance, and digital forensics.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
+            <span class="font-semibold text-emerald-700">Solution:</span> We simplified questions, provided basic explanations, and guided respondents wherever required.
+          </p>
+        </article>
+
+        <!-- Challenge 3 -->
+        <article class="dashboard-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">3. Difficulty in Identifying the Right Respondent</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Challenge 03</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="font-semibold text-slate-800">Challenge:</span> It was difficult to reach the correct person responsible for IT, cybersecurity, or operations.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
+            <span class="font-semibold text-emerald-700">Solution:</span> We contacted relevant departments, explained the survey objective, and requested support from authorized representatives.
+          </p>
+        </article>
+
+        <!-- Challenge 4 -->
+        <article class="dashboard-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">4. Incomplete or Unclear Responses</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Challenge 04</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="font-semibold text-slate-800">Challenge:</span> Some responses were incomplete or unclear.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
+            <span class="font-semibold text-emerald-700">Solution:</span> We reviewed all responses carefully, followed up where possible, and cleaned the data before analysis.
+          </p>
+        </article>
+
+        <!-- Challenge 5 -->
+        <article class="dashboard-card p-4 space-y-2.5 md:col-span-2 lg:col-span-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">5. Time Management</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Challenge 05</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="font-semibold text-slate-800">Challenge:</span> Balancing survey collection, data analysis, website development, and project documentation was challenging.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
+            <span class="font-semibold text-emerald-700">Solution:</span> The team divided responsibilities, maintained regular communication, and completed each task within the planned timeline.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center space-y-1">
+      <p class="text-sm font-bold text-slate-900">
+        Cybersecurity Awareness &amp; IT-OT Security Survey Dashboard
+      </p>
+      <p class="text-xs text-slate-600">
+        Developed by OJT Students, Bajaj College of Science | Internship at Softsense Technoserve Private Limited
+      </p>
+      <p class="text-xs text-slate-500 pt-0.5">
+        &copy; 2026 All Rights Reserved
+      </p>
+    </div>
+  </footer>
+
+  <!-- Dashboard Data, Excel Parser & Chart.js Controller -->
+  <script>
+    /**
+     * Cohesive color palette derived from Dark Navy, Slate/Grey, and Emerald Green
+     * used consistently across charts, progress bars, and breakdown rows.
+     */
+    const SERIES_COLORS = [
+      '#059669', // Emerald 600
+      '#0f172a', // Slate / Navy 900
+      '#1e3a8a', // Navy / Blue 700
+      '#64748b', // Slate 500
+      '#0d9488'  // Teal 600
+    ];
+
+    /**
+     * Exact 15 Survey Questions, canonical response options, and maturity mapping:
+     * tier: 'high' | 'moderate' | 'risk'
+     */
+    const SURVEY_QUESTIONS = [
+      {
+        id: 1,
+        shortLabel: 'Q1 Threat Frequency',
+        text: '1. How frequently does your manufacturing/trading facility encounter cyber threats or unauthorized access attempts?',
+        options: [
+          { label: 'Weekly or more often', tier: 'risk' },
+          { label: 'Monthly', tier: 'moderate' },
+          { label: 'Quarterly / Occasionally', tier: 'moderate' },
+          { label: 'Rarely or unsure', tier: 'high' }
+        ],
+        defaultCounts: [14, 15, 11, 8],
+        insight:
+          'Over 60% of surveyed facilities encounter cyber threats at least monthly, underscoring persistent exposure across connected operations. Continuous monitoring and basic perimeter hygiene are critical to prevent disruption.'
+      },
+      {
+        id: 2,
+        shortLabel: 'Q2 Tech Adoption',
+        text: '2. Which digital and operational technologies are currently in use in your organization?',
+        options: [
+          { label: 'ERP, Cloud & Connected OT/PLC/SCADA', tier: 'high' },
+          { label: 'ERP & Accounting/Inventory Software', tier: 'moderate' },
+          { label: 'Basic PCs, Email & Legacy Machines', tier: 'risk' },
+          { label: 'Mostly Manual / Standalone Systems', tier: 'risk' }
+        ],
+        defaultCounts: [12, 18, 12, 6],
+        insight:
+          'Most respondents rely on ERP, cloud tools, or industrial control systems alongside legacy equipment. Mixed technology environments increase attack surfaces when older machinery operates without modern updates.'
+      },
+      {
+        id: 3,
+        shortLabel: 'Q3 Criticality',
+        text: '3. How critical do you consider cybersecurity for preventing production/trading downtime and IP theft?',
+        options: [
+          { label: 'Extremely critical', tier: 'high' },
+          { label: 'Moderately critical', tier: 'moderate' },
+          { label: 'Slightly critical', tier: 'risk' },
+          { label: 'Not critical / Not evaluated', tier: 'risk' }
+        ],
+        defaultCounts: [27, 13, 5, 3],
+        insight:
+          'A clear majority view cybersecurity as critical to safeguarding production continuity, order fulfillment, and proprietary designs. Closing the gap between perceived criticality and active controls remains a key priority.'
+      },
+      {
+        id: 4,
+        shortLabel: 'Q4 Incidents (24M)',
+        text: '4. Which type of cybersecurity incident have you faced in the last 24 months?',
+        options: [
+          { label: 'Phishing, credential theft or malware', tier: 'risk' },
+          { label: 'Ransomware or unauthorized access', tier: 'risk' },
+          { label: 'Invoice / financial fraud attempt', tier: 'moderate' },
+          { label: 'No known incident / Unsure', tier: 'high' }
+        ],
+        defaultCounts: [16, 8, 11, 13],
+        insight:
+          'Phishing, fraud attempts, and unauthorized access represent the primary incidents reported over the past two years. Employee awareness and email/identity safeguards are essential front-line defenses.'
+      },
+      {
+        id: 5,
+        shortLabel: 'Q5 Audit / VAPT',
+        text: '5. Have you ever conducted a Cybersecurity Audit or VAPT for your IT and OT infrastructure?',
+        options: [
+          { label: 'Yes, regularly (annual or periodic)', tier: 'high' },
+          { label: 'Yes, conducted once previously', tier: 'moderate' },
+          { label: 'Planned for upcoming cycle', tier: 'moderate' },
+          { label: 'No / Not aware of VAPT', tier: 'risk' }
+        ],
+        defaultCounts: [9, 11, 10, 18],
+        insight:
+          'A large share of respondents have never conducted a formal IT/OT security audit or VAPT, leaving vulnerabilities undetected. Periodic assessments help prioritize high-impact fixes before incidents occur.'
+      },
+      {
+        id: 6,
+        shortLabel: 'Q6 Priority Service',
+        text: '6. Which cybersecurity service would be MOST relevant to your manufacturing/trading operations right now?',
+        options: [
+          { label: 'VAPT & Security Auditing', tier: 'high' },
+          { label: 'OT/ICS Security & Network Segmentation', tier: 'high' },
+          { label: 'Incident Response & Ransomware Defense', tier: 'moderate' },
+          { label: 'Employee Cyber Awareness Training', tier: 'moderate' }
+        ],
+        defaultCounts: [15, 12, 11, 10],
+        insight:
+          'Demand is balanced across VAPT/auditing, OT segmentation, incident readiness, and staff training. Organizations benefit most from combining technical testing with practical workforce awareness.'
+      },
+      {
+        id: 7,
+        shortLabel: 'Q7 IT-OT Challenge',
+        text: '7. What is your biggest challenge in securing IT-OT convergence and remote access?',
+        options: [
+          { label: 'Lack of network segmentation & legacy OT', tier: 'risk' },
+          { label: 'Unmonitored vendor/remote access', tier: 'risk' },
+          { label: 'Limited internal security expertise', tier: 'moderate' },
+          { label: 'Budget & downtime constraints', tier: 'moderate' }
+        ],
+        defaultCounts: [16, 12, 11, 9],
+        insight:
+          'Weak IT-OT network segmentation and unmonitored remote vendor access stand out as top operational hurdles. Controlled remote access and segmented zones reduce lateral movement across plant networks.'
+      },
+      {
+        id: 8,
+        shortLabel: 'Q8 Forensics & Docs',
+        text: '8. Do you require professional forensic reports or compliance documentation after a cyber incident?',
+        options: [
+          { label: 'Yes, mandatory for insurance/audit/legal', tier: 'high' },
+          { label: 'Yes, helpful for root-cause clarity', tier: 'moderate' },
+          { label: 'Not currently required', tier: 'risk' },
+          { label: 'Unsure of documentation needs', tier: 'risk' }
+        ],
+        defaultCounts: [14, 17, 10, 7],
+        insight:
+          'Most respondents value formal forensic evidence and root-cause documentation to support recovery, audits, and claims. Clear incident records also accelerate lessons learned and regulatory readiness.'
+      },
+      {
+        id: 9,
+        shortLabel: 'Q9 Patch & Backup',
+        text: '9. How often do you need assistance with patch management, endpoint protection, and secure backups?',
+        options: [
+          { label: 'Continuously / Monthly', tier: 'high' },
+          { label: 'Quarterly', tier: 'moderate' },
+          { label: 'Only after issues arise', tier: 'risk' },
+          { label: 'Rarely or no structured process', tier: 'risk' }
+        ],
+        defaultCounts: [17, 13, 11, 7],
+        insight:
+          'Ongoing or quarterly support for patching, endpoint protection, and offline backups is widely needed. Consistent patching and tested backups remain vital safeguards against ransomware and exploitation.'
+      },
+      {
+        id: 10,
+        shortLabel: 'Q10 Compliance',
+        text: '10. Which compliance framework are you familiar with or aiming to implement?',
+        options: [
+          { label: 'ISO/IEC 27001', tier: 'high' },
+          { label: 'CERT-In / Sector or Statutory Guidelines', tier: 'moderate' },
+          { label: 'NIST / IEC 62443 (Industrial/OT)', tier: 'high' },
+          { label: 'None / Not familiar yet', tier: 'risk' }
+        ],
+        defaultCounts: [13, 14, 7, 14],
+        insight:
+          'Familiarity with ISO 27001, statutory guidelines, and industrial standards varies across firms, with a notable group still unfamiliar. Structured compliance mapping helps align security controls with business goals.'
+      },
+      {
+        id: 11,
+        shortLabel: 'Q11 Continuity Hurdle',
+        text: '11. What is your biggest challenge in maintaining business continuity after a cyber incident?',
+        options: [
+          { label: 'Order/dispatch & production halt', tier: 'risk' },
+          { label: 'Data recovery & backup delays', tier: 'risk' },
+          { label: 'Lack of an incident recovery playbook', tier: 'moderate' },
+          { label: 'Customer trust & reputation impact', tier: 'moderate' }
+        ],
+        defaultCounts: [15, 12, 12, 9],
+        insight:
+          'Production halts, recovery delays, and missing response playbooks pose major continuity risks after an attack. Pre-tested recovery workflows help restore trading and plant operations faster.'
+      },
+      {
+        id: 12,
+        shortLabel: 'Q12 Downtime & Brand',
+        text: '12. Would professional cybersecurity assistance help reduce downtime and protect brand reputation?',
+        options: [
+          { label: 'Strongly agree', tier: 'high' },
+          { label: 'Agree', tier: 'moderate' },
+          { label: 'Neutral / Unsure', tier: 'moderate' },
+          { label: 'Disagree', tier: 'risk' }
+        ],
+        defaultCounts: [24, 16, 6, 2],
+        insight:
+          'Strong agreement indicates confidence that external cybersecurity expertise protects both uptime and reputation. Partnering with specialists complements internal IT and plant teams.'
+      },
+      {
+        id: 13,
+        shortLabel: 'Q13 External Partner',
+        text: '13. Do you currently collaborate with any cybersecurity/digital forensics organization?',
+        options: [
+          { label: 'Yes, ongoing retainer / partner', tier: 'high' },
+          { label: 'Yes, on a project basis', tier: 'moderate' },
+          { label: 'No, exploring options', tier: 'moderate' },
+          { label: 'No, no current collaboration', tier: 'risk' }
+        ],
+        defaultCounts: [9, 10, 15, 14],
+        insight:
+          'Most respondents lack an ongoing cybersecurity or forensics partner, though many are open to exploring options. Establishing relationships early avoids rushed vendor selection during crises.'
+      },
+      {
+        id: 14,
+        shortLabel: 'Q14 Health Check-up',
+        text: '14. Would you be interested in a subsidized Manufacturing/Trading Cybersecurity Health Check-up?',
+        options: [
+          { label: 'Very interested', tier: 'high' },
+          { label: 'Somewhat interested', tier: 'moderate' },
+          { label: 'Maybe, depending on scope', tier: 'moderate' },
+          { label: 'Not interested', tier: 'risk' }
+        ],
+        defaultCounts: [22, 14, 8, 4],
+        insight:
+          'High interest in a subsidized cybersecurity health check-up shows strong readiness for low-barrier diagnostic reviews. Practical baseline assessments provide clear action plans without heavy upfront cost.'
+      },
+      {
+        id: 15,
+        shortLabel: 'Q15 Budget & Model',
+        text: '15. What is your preferred engagement and annual budget for cybersecurity services?',
+        options: [
+          { label: 'Annual retainer / Managed support (₹2L–₹5L+)', tier: 'high' },
+          { label: 'Project-based audit/VAPT (₹1L–₹2L)', tier: 'moderate' },
+          { label: 'Need-based / Low-cost starter (< ₹1L)', tier: 'moderate' },
+          { label: 'Budget not yet allocated', tier: 'risk' }
+        ],
+        defaultCounts: [11, 14, 13, 10],
+        insight:
+          'Preferences span project-based audits, starter packages, and annual retainers depending on organization size. Flexible, tiered service options better match varied manufacturing and trading budgets.'
+      }
+    ];
+
+    // Current active dataset state (counts[qIndex][optIndex])
+    let currentDataset = {
+      sourceName: 'Demo Data',
+      isCustom: false,
+      respondents: 48,
+      counts: SURVEY_QUESTIONS.map(q => [...q.defaultCounts])
+    };
+
+    let activeChartInstance = null;
+
+    /**
+     * Initialize dropdown, charts, KPIs, and highlight cards on page load.
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      populateQuestionDropdown();
+      bindFileInputListener();
+      bindScrollSpy();
+      refreshDashboard();
+    });
+
+    /**
+     * Populates the "Select Survey Question" dropdown with "Overall Analysis" plus all 15 questions.
+     */
+    function populateQuestionDropdown() {
+      const selector = document.getElementById('questionSelector');
+      if (!selector) return;
+
+      // Keep "Overall Analysis" at top and append Q1..Q15
+      SURVEY_QUESTIONS.forEach((q, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = q.text;
+        selector.appendChild(option);
+      });
+    }
+
+    /**
+     * Binds Excel/CSV file input change handler.
+     */
+    function bindFileInputListener() {
+      const fileInput = document.getElementById('excelFileInput');
+      if (!fileInput) return;
+
+      fileInput.addEventListener('change', async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        try {
+          const parsed = await parseSurveySpreadsheet(file);
+          currentDataset = {
+            sourceName: file.name,
+            isCustom: true,
+            respondents: parsed.respondents,
+            counts: parsed.counts
+          };
+          refreshDashboard();
+          showStatusToast(
+            `Imported "${file.name}" — calculated ${parsed.respondents} respondent(s) across all 15 questions.`,
+            'success'
+          );
+        } catch (err) {
+          console.error('Spreadsheet import error:', err);
+          showStatusToast(
+            err && err.message
+              ? err.message
+              : 'Could not read the selected file. Please check that it is a valid .xlsx, .xls, or .csv file.',
+            'error'
+          );
+        } finally {
+          // Reset input so re-uploading the same file triggers change event reliably
+          fileInput.value = '';
+        }
+      });
+    }
+
+    /**
+     * Opens the file picker for .xlsx, .xls, or .csv files.
+     */
+    function triggerFileImport() {
+      const input = document.getElementById('excelFileInput');
+      if (input) input.click();
+    }
+
+    /**
+     * Resets the dashboard back to the built-in 48-respondent demo dataset.
+     */
+    function resetToDemoData() {
+      currentDataset = {
+        sourceName: 'Demo Data',
+        isCustom: false,
+        respondents: 48,
+        counts: SURVEY_QUESTIONS.map(q => [...q.defaultCounts])
+      };
+      refreshDashboard();
+      showStatusToast('Restored default demo survey dataset (48 respondents across 15 questions).', 'info');
+    }
+
+    /**
+     * Parses an uploaded .xlsx, .xls, or .csv file using SheetJS (XLSX).
+     * Supports:
+     *  - Columns named Q1..Q15, Question 1..Question 15, or containing question text
+     *  - Positional columns (0..14, or 1..15 if first column is Timestamp / ID / Name)
+     *  - Option text matching (case-insensitive / substring) or numeric option index (1..4 / 0..3)
+     */
+    function parseSurveySpreadsheet(file) {
+      return new Promise((resolve, reject) => {
+        if (typeof XLSX === 'undefined') {
+          reject(new Error('Excel parser library (SheetJS) is not available.'));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            if (!firstSheetName) {
+              reject(new Error('The uploaded spreadsheet contains no sheets.'));
+              return;
+            }
+
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+            if (!rows || rows.length < 2) {
+              reject(new Error('Spreadsheet must include a header row and at least one respondent row.'));
+              return;
+            }
+
+            const headers = rows[0].map(h => String(h || '').trim());
+            const dataRows = rows.slice(1).filter(row =>
+              Array.isArray(row) && row.some(cell => String(cell || '').trim() !== '')
+            );
+
+            if (dataRows.length === 0) {
+              reject(new Error('No respondent rows were found below the header row.'));
+              return;
+            }
+
+            // Map each of the 15 questions to a column index in the sheet
+            const colMap = resolveQuestionColumns(headers);
+
+            // Initialize counts matrix [15][optionCount]
+            const counts = SURVEY_QUESTIONS.map(q => new Array(q.options.length).fill(0));
+            let validRespondentRows = 0;
+
+            dataRows.forEach((row) => {
+              let rowHasAnswer = false;
+              SURVEY_QUESTIONS.forEach((q, qIdx) => {
+                const colIdx = colMap[qIdx];
+                if (colIdx === -1 || colIdx >= row.length) return;
+
+                const rawVal = String(row[colIdx] ?? '').trim();
+                if (!rawVal) return;
+
+                const matchedOptionIdx = matchOptionIndex(rawVal, q.options);
+                if (matchedOptionIdx !== -1) {
+                  counts[qIdx][matchedOptionIdx] += 1;
+                  rowHasAnswer = true;
+                }
+              });
+              if (rowHasAnswer) validRespondentRows += 1;
+            });
+
+            if (validRespondentRows === 0) {
+              reject(
+                new Error(
+                  'Could not match responses to the 15 survey questions. Try downloading the Sample CSV template to see the expected format.'
+                )
+              );
+              return;
+            }
+
+            resolve({
+              respondents: validRespondentRows,
+              counts
+            });
+          } catch (parseErr) {
+            reject(parseErr);
+          }
+        };
+
+        reader.onerror = () => {
+          reject(new Error('Failed to read the file from disk.'));
+        };
+
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    /**
+     * Maps Q1..Q15 to column indices using explicit labels first, then smart positional fallback.
+     */
+    function resolveQuestionColumns(headers) {
+      const lowerHeaders = headers.map(h => h.toLowerCase());
+      const mapped = new Array(15).fill(-1);
+
+      for (let qNum = 1; qNum <= 15; qNum++) {
+        // Match patterns like "Q1", "Q1:", "Q1 - ...", "Question 1", "1." at start
+        const exactPrefixRegex = new RegExp(`(^|\\b)q\\s*0?${qNum}(\\b|:|-|\\.)`, 'i');
+        const questionWordRegex = new RegExp(`\\bquestion\\s*0?${qNum}\\b`, 'i');
+        const leadingNumRegex = new RegExp(`^0?${qNum}[\\s\\).:-]+`);
+
+        let foundIdx = lowerHeaders.findIndex(
+          h => exactPrefixRegex.test(h) || questionWordRegex.test(h) || leadingNumRegex.test(h)
+        );
+
+        // Fallback: match key words from question text if not found by number
+        if (foundIdx === -1) {
+          const qTextClean = SURVEY_QUESTIONS[qNum - 1].text
+            .replace(/^\d+\.\s*/, '')
+            .toLowerCase()
+            .slice(0, 28);
+          if (qTextClean.length > 8) {
+            foundIdx = lowerHeaders.findIndex(h => h.includes(qTextClean));
+          }
+        }
+
+        mapped[qNum - 1] = foundIdx;
+      }
+
+      const matchedCount = mapped.filter(idx => idx !== -1).length;
+      if (matchedCount >= 8) {
+        return mapped;
+      }
+
+      // Positional fallback: detect if column 0 looks like Timestamp / ID / Respondent / Name
+      const firstColLower = lowerHeaders[0] || '';
+      const hasMetaFirstCol =
+        firstColLower.includes('timestamp') ||
+        firstColLower.includes('time') ||
+        firstColLower === 'id' ||
+        firstColLower.includes('respondent') ||
+        firstColLower.includes('organization') ||
+        firstColLower.includes('company') ||
+        firstColLower.includes('name');
+
+      const startOffset = hasMetaFirstCol ? 1 : 0;
+      for (let i = 0; i < 15; i++) {
+        const candidate = startOffset + i;
+        if (candidate < headers.length) {
+          mapped[i] = candidate;
+        }
+      }
+      return mapped;
+    }
+
+    /**
+     * Matches a raw spreadsheet cell value to one of the question's option indices.
+     */
+    function matchOptionIndex(rawVal, options) {
+      const normalized = rawVal.toLowerCase().trim();
+
+      // 1. Direct exact or starts-with match against option labels
+      for (let i = 0; i < options.length; i++) {
+        const optLower = options[i].label.toLowerCase();
+        if (normalized === optLower || optLower.startsWith(normalized)) {
+          return i;
+        }
+      }
+
+      // 2. Substring match on meaningful keywords
+      for (let i = 0; i < options.length; i++) {
+        const optLower = options[i].label.toLowerCase();
+        const tokens = optLower
+          .split(/[\/,&()–—-]+/)
+          .map(t => t.trim())
+          .filter(t => t.length >= 4);
+        if (tokens.some(tok => normalized.includes(tok))) {
+          return i;
+        }
+      }
+
+      // 3. Numeric option index support (1..N or 0..N-1)
+      if (/^\d+$/.test(normalized)) {
+        const num = parseInt(normalized, 10);
+        if (num >= 1 && num <= options.length) return num - 1;
+        if (num >= 0 && num < options.length) return num;
+      }
+
+      // 4. Common shorthand tokens
+      if (normalized === 'yes' || normalized.startsWith('yes')) return 0;
+      if (normalized === 'no' || normalized.startsWith('no')) return options.length - 1;
+
+      return -1;
+    }
+
+    /**
+     * Refreshes KPIs, hero indicators, highlight cards, and active chart.
+     */
+    function refreshDashboard() {
+      updateHeroAndKpis();
+      renderHighlightsGrid();
+      const selector = document.getElementById('questionSelector');
+      renderSelectedView(selector ? selector.value : 'overall');
+    }
+
+    /**
+     * Computes High-Security Habits, Moderate/Mixed Adoption, and Risk/Awareness Gap
+     * across all 15 questions based on active counts.
+     */
+    function computeMaturityMetrics() {
+      let highSum = 0;
+      let moderateSum = 0;
+      let riskSum = 0;
+      let validQuestions = 0;
+
+      SURVEY_QUESTIONS.forEach((q, qIdx) => {
+        const qCounts = currentDataset.counts[qIdx] || [];
+        const total = qCounts.reduce((acc, v) => acc + v, 0);
+        if (total === 0) return;
+
+        let qHigh = 0;
+        let qMod = 0;
+        let qRisk = 0;
+
+        q.options.forEach((opt, optIdx) => {
+          const c = qCounts[optIdx] || 0;
+          if (opt.tier === 'high') qHigh += c;
+          else if (opt.tier === 'moderate') qMod += c;
+          else qRisk += c;
+        });
+
+        highSum += (qHigh / total) * 100;
+        moderateSum += (qMod / total) * 100;
+        riskSum += (qRisk / total) * 100;
+        validQuestions += 1;
+      });
+
+      if (validQuestions === 0) {
+        return { high: 0, moderate: 0, risk: 0 };
+      }
+
+      const high = Math.round(highSum / validQuestions);
+      const moderate = Math.round(moderateSum / validQuestions);
+      // Ensure percentages sum cleanly to 100%
+      const risk = Math.max(0, 100 - high - moderate);
+
+      return { high, moderate, risk };
+    }
+
+    /**
+     * Updates Hero indicators and Survey Overview KPI cards.
+     */
+    function updateHeroAndKpis() {
+      const totalResp = currentDataset.respondents;
+      const metrics = computeMaturityMetrics();
+
+      const heroCountEl = document.getElementById('heroRespondentCount');
+      const sourceBadgeEl = document.getElementById('datasetSourceBadge');
+      const kpiTotalEl = document.getElementById('kpiTotalRespondents');
+      const kpiHighEl = document.getElementById('kpiHighHabits');
+      const kpiModEl = document.getElementById('kpiModerateAdoption');
+      const kpiRiskEl = document.getElementById('kpiRiskGap');
+
+      const barHighEl = document.getElementById('barHighHabits');
+      const barModEl = document.getElementById('barModerateAdoption');
+      const barRiskEl = document.getElementById('barRiskGap');
+
+      if (heroCountEl) heroCountEl.textContent = String(totalResp);
+      if (kpiTotalEl) kpiTotalEl.textContent = String(totalResp);
+
+      if (sourceBadgeEl) {
+        sourceBadgeEl.textContent = currentDataset.isCustom ? 'Imported File' : 'Demo Data';
+        sourceBadgeEl.className = currentDataset.isCustom
+          ? 'px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900 text-emerald-400'
+          : 'px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800';
+      }
+
+      if (kpiHighEl) kpiHighEl.textContent = `${metrics.high}%`;
+      if (kpiModEl) kpiModEl.textContent = `${metrics.moderate}%`;
+      if (kpiRiskEl) kpiRiskEl.textContent = `${metrics.risk}%`;
+
+      if (barHighEl) barHighEl.style.width = `${metrics.high}%`;
+      if (barModEl) barModEl.style.width = `${metrics.moderate}%`;
+      if (barRiskEl) barRiskEl.style.width = `${metrics.risk}%`;
+    }
+
+    /**
+     * Helper to get percentage and count for a specific option of a question.
+     */
+    function getOptionStat(qIndex, optIndex) {
+      const qCounts = currentDataset.counts[qIndex] || [];
+      const count = qCounts[optIndex] || 0;
+      const total = qCounts.reduce((a, b) => a + b, 0);
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      return { count, total, pct };
+    }
+
+    /**
+     * Helper to get the top (highest count) option for a given question.
+     */
+    function getTopOption(qIndex) {
+      const q = SURVEY_QUESTIONS[qIndex];
+      const qCounts = currentDataset.counts[qIndex] || [];
+      const total = qCounts.reduce((a, b) => a + b, 0);
+      let bestIdx = 0;
+      let bestCount = -1;
+      qCounts.forEach((c, idx) => {
+        if (c > bestCount) {
+          bestCount = c;
+          bestIdx = idx;
+        }
+      });
+      const pct = total > 0 ? Math.round((bestCount / total) * 100) : 0;
+      return {
+        label: q.options[bestIdx]?.label || 'N/A',
+        count: Math.max(0, bestCount),
+        total,
+        pct
+      };
+    }
+
+    /**
+     * Renders the 6 Graph Highlights cards covering threat frequency, IT-OT adoption,
+     * criticality for production/IP, incidents, audit/VAPT readiness, required services,
+     * plus IT-OT challenges, health check-up interest, and budget/engagement.
+     */
+    function renderHighlightsGrid() {
+      const grid = document.getElementById('highlightsGrid');
+      if (!grid) return;
+
+      const q1Top = getTopOption(0);
+      const q2Top = getTopOption(1);
+      const q3Critical = getOptionStat(2, 0); // Extremely critical
+      const q4Incident = getOptionStat(3, 0); // Phishing/malware
+      const q4Ransom = getOptionStat(3, 1);   // Ransomware/unauthorized
+      const q5NoAudit = getOptionStat(4, 3);  // No / Not aware of VAPT
+      const q6Top = getTopOption(5);
+      const q7Top = getTopOption(6);
+      const q14Interested = {
+        pct: getOptionStat(13, 0).pct + getOptionStat(13, 1).pct,
+        count: getOptionStat(13, 0).count + getOptionStat(13, 1).count
+      };
+      const q15Top = getTopOption(14);
+
+      const cards = [
+        {
+          title: 'Most Common Cyber Threat Frequency',
+          metric: `${getOptionStat(0, 0).pct + getOptionStat(0, 1).pct}% Weekly/Monthly`,
+          barPct: Math.min(100, getOptionStat(0, 0).pct + getOptionStat(0, 1).pct),
+          barColor: 'bg-slate-900',
+          badgeColor: 'bg-slate-100 text-slate-800',
+          detail: `Top response: "${q1Top.label}" (${q1Top.pct}%). Regular probing and unauthorized attempts occur frequently across active plant and trading setups.`
+        },
+        {
+          title: 'IT-OT Technology Adoption & Challenges',
+          metric: `${q2Top.pct}% Top Tech Stack`,
+          barPct: q2Top.pct,
+          barColor: 'bg-blue-800',
+          badgeColor: 'bg-blue-50 text-blue-900',
+          detail: `Leading stack: "${q2Top.label}". Key IT-OT hurdle is "${q7Top.label}" (${q7Top.pct}%), highlighting legacy and remote-access risks.`
+        },
+        {
+          title: 'Criticality for Production & IP Protection',
+          metric: `${q3Critical.pct}% Extremely Critical`,
+          barPct: q3Critical.pct,
+          barColor: 'bg-emerald-600',
+          badgeColor: 'bg-emerald-50 text-emerald-800',
+          detail: `${q3Critical.count} respondents rate cybersecurity as extremely critical to prevent downtime and IP theft. Protecting plant uptime and trade data is a top priority.`
+        },
+        {
+          title: 'Major Cybersecurity Incidents Faced',
+          metric: `${q4Incident.pct + q4Ransom.pct}% Phishing / Breach`,
+          barPct: Math.min(100, q4Incident.pct + q4Ransom.pct),
+          barColor: 'bg-slate-700',
+          badgeColor: 'bg-slate-100 text-slate-700',
+          detail: `Phishing/malware accounts for ${q4Incident.pct}% and ransomware/unauthorized access for ${q4Ransom.pct}% over 24 months. Human error and exposed entry points remain key risks.`
+        },
+        {
+          title: 'Audit & VAPT Readiness Gap',
+          metric: `${q5NoAudit.pct}% No Audit / Unaware`,
+          barPct: q5NoAudit.pct,
+          barColor: 'bg-blue-900',
+          badgeColor: 'bg-blue-50 text-blue-900',
+          detail: `${q5NoAudit.count} organizations have not performed a security audit or VAPT or are unfamiliar with it. Structured assessments are needed to uncover hidden exposure.`
+        },
+        {
+          title: 'Service Demand, Health Check-up & Budget',
+          metric: `${q14Interested.pct}% Health Check Interest`,
+          barPct: q14Interested.pct,
+          barColor: 'bg-emerald-600',
+          badgeColor: 'bg-emerald-50 text-emerald-800',
+          detail: `Top service need: "${q6Top.label}" (${q6Top.pct}%), with "${q15Top.label}" (${q15Top.pct}%) leading budget preference and strong interest in subsidized health check-ups.`
+        }
+      ];
+
+      grid.innerHTML = cards
+        .map(
+          (c) => `
+          <article class="dashboard-card p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(c.title)}</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 ${c.badgeColor}">
+                  ${escapeHtml(c.metric)}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(c.detail)}</p>
+            </div>
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${c.barColor} rounded-full transition-all duration-300" style="width: ${c.barPct}%"></div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    /**
+     * Handles dropdown selection changes ("overall" or "0".."14").
+     */
+    function handleQuestionChange(value) {
+      renderSelectedView(value);
+    }
+
+    /**
+     * Renders ONLY the selected view (either Overall Analysis bar chart or a single Question's doughnut chart).
+     */
+    function renderSelectedView(selectedValue) {
+      const titleEl = document.getElementById('activeChartTitle');
+      const metaEl = document.getElementById('activeChartMeta');
+      const breakdownLabelEl = document.getElementById('breakdownHeaderLabel');
+      const breakdownListEl = document.getElementById('breakdownList');
+      const insightEl = document.getElementById('activeChartInsight');
+      const canvasEl = document.getElementById('activeSurveyChart');
+
+      if (!canvasEl) return;
+
+      // Destroy previous Chart.js instance to prevent memory leaks or overlapping canvases
+      if (activeChartInstance) {
+        activeChartInstance.destroy();
+        activeChartInstance = null;
+      }
+
+      if (selectedValue === 'overall') {
+        renderOverallAnalysisChart(canvasEl, titleEl, metaEl, breakdownLabelEl, breakdownListEl, insightEl);
+      } else {
+        const qIndex = parseInt(selectedValue, 10);
+        if (!Number.isNaN(qIndex) && SURVEY_QUESTIONS[qIndex]) {
+          renderSingleQuestionChart(qIndex, canvasEl, titleEl, metaEl, breakdownLabelEl, breakdownListEl, insightEl);
+        }
+      }
+    }
+
+    /**
+     * Renders the combined Overall Analysis comparison bar chart across all 15 questions.
+     */
+    function renderOverallAnalysisChart(canvasEl, titleEl, metaEl, breakdownLabelEl, breakdownListEl, insightEl) {
+      const metrics = computeMaturityMetrics();
+
+      if (titleEl) {
+        titleEl.textContent = 'Overall Analysis — High-Security Habits vs. Moderate & Risk Gaps (Q1–Q15)';
+      }
+      if (metaEl) {
+        metaEl.textContent = `Total Respondents: ${currentDataset.respondents} | 15 Questions`;
+      }
+      if (breakdownLabelEl) {
+        breakdownLabelEl.textContent = 'Question-by-Question Top Practice Share';
+      }
+
+      const labels = SURVEY_QUESTIONS.map(q => q.shortLabel);
+      const highSeries = [];
+      const moderateSeries = [];
+      const riskSeries = [];
+
+      const qSummaries = SURVEY_QUESTIONS.map((q, qIdx) => {
+        const qCounts = currentDataset.counts[qIdx] || [];
+        const total = qCounts.reduce((a, b) => a + b, 0);
+        let hCount = 0;
+        let mCount = 0;
+        let rCount = 0;
+
+        q.options.forEach((opt, idx) => {
+          const c = qCounts[idx] || 0;
+          if (opt.tier === 'high') hCount += c;
+          else if (opt.tier === 'moderate') mCount += c;
+          else rCount += c;
+        });
+
+        const hPct = total > 0 ? Math.round((hCount / total) * 100) : 0;
+        const mPct = total > 0 ? Math.round((mCount / total) * 100) : 0;
+        const rPct = total > 0 ? Math.max(0, 100 - hPct - mPct) : 0;
+
+        highSeries.push(hPct);
+        moderateSeries.push(mPct);
+        riskSeries.push(rPct);
+
+        return {
+          label: q.text,
+          highPct: hPct,
+          highCount: hCount,
+          total
+        };
+      });
+
+      if (breakdownListEl) {
+        breakdownListEl.innerHTML = qSummaries
+          .map(
+            (item, idx) => `
+            <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-50">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${SERIES_COLORS[idx % SERIES_COLORS.length]}"></span>
+                <span class="truncate text-slate-700 font-medium" title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</span>
+              </div>
+              <div class="shrink-0 font-semibold text-slate-900">
+                ${item.highPct}% <span class="text-slate-500 font-normal">(${item.highCount}/${item.total})</span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      if (insightEl) {
+        insightEl.textContent = `Across all 15 questions, respondents average ${metrics.high}% high-security habits, ${metrics.moderate}% moderate/mixed adoption, and ${metrics.risk}% risk/awareness gaps. Strengthening audits, OT segmentation, and regular backups offers the highest near-term risk reduction.`;
+      }
+
+      const ctx = canvasEl.getContext('2d');
+      activeChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'High-Security (%)',
+              data: highSeries,
+              backgroundColor: '#059669',
+              borderRadius: 4
+            },
+            {
+              label: 'Moderate / Mixed (%)',
+              data: moderateSeries,
+              backgroundColor: '#64748b',
+              borderRadius: 4
+            },
+            {
+              label: 'Risk / Awareness Gap (%)',
+              data: riskSeries,
+              backgroundColor: '#1e3a8a',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: {
+                color: '#475569',
+                font: { size: 10 },
+                maxRotation: 45,
+                minRotation: 25
+              }
+            },
+            y: {
+              stacked: true,
+              min: 0,
+              max: 100,
+              ticks: {
+                color: '#475569',
+                font: { size: 11 },
+                callback: (val) => `${val}%`
+              },
+              grid: { color: '#e2e8f0' }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                boxWidth: 12,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                color: '#1e293b',
+                font: { size: 11, weight: '500' }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const pctVal = context.parsed.y || 0;
+                  const approxCount = Math.round((pctVal / 100) * currentDataset.respondents);
+                  return `${context.dataset.label}: ${pctVal}% (~${approxCount} respondents)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * Renders a single question's percentage doughnut chart, option breakdown (count & %),
+     * and 2-line insight below the chart.
+     */
+    function renderSingleQuestionChart(qIndex, canvasEl, titleEl, metaEl, breakdownLabelEl, breakdownListEl, insightEl) {
+      const q = SURVEY_QUESTIONS[qIndex];
+      const qCounts = currentDataset.counts[qIndex] || q.options.map(() => 0);
+      const total = qCounts.reduce((a, b) => a + b, 0);
+
+      if (titleEl) {
+        titleEl.textContent = q.text;
+      }
+      if (metaEl) {
+        metaEl.textContent = `Respondents: ${total}`;
+      }
+      if (breakdownLabelEl) {
+        breakdownLabelEl.textContent = `Question ${q.id} Response Options`;
+      }
+
+      const colors = q.options.map((_, idx) => SERIES_COLORS[idx % SERIES_COLORS.length]);
+      const percentages = qCounts.map(c => (total > 0 ? Math.round((c / total) * 100) : 0));
+      const legendLabels = q.options.map(
+        (opt, idx) => `${opt.label} — ${percentages[idx]}% (${qCounts[idx]})`
+      );
+
+      if (breakdownListEl) {
+        breakdownListEl.innerHTML = q.options
+          .map((opt, idx) => {
+            const count = qCounts[idx] || 0;
+            const pct = percentages[idx];
+            const color = colors[idx];
+            return `
+              <div class="p-3 space-y-1.5 hover:bg-slate-50/80">
+                <div class="flex items-start justify-between gap-2 text-xs">
+                  <div class="flex items-start gap-2">
+                    <span class="w-3 h-3 rounded-sm shrink-0 mt-0.5" style="background-color: ${color}"></span>
+                    <span class="font-medium text-slate-800 leading-snug">${escapeHtml(opt.label)}</span>
+                  </div>
+                  <span class="font-bold text-slate-900 shrink-0">${pct}% (${count})</span>
+                </div>
+                <div class="pl-5">
+                  <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${color}"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      if (insightEl) {
+        insightEl.textContent = q.insight;
+      }
+
+      const ctx = canvasEl.getContext('2d');
+      activeChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: legendLabels,
+          datasets: [
+            {
+              data: percentages,
+              backgroundColor: colors,
+              borderColor: '#ffffff',
+              borderWidth: 2,
+              hoverOffset: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '56%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 12,
+                color: '#1e293b',
+                font: { size: 11 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const idx = context.dataIndex;
+                  const pctVal = percentages[idx] || 0;
+                  const cntVal = qCounts[idx] || 0;
+                  return ` ${q.options[idx].label}: ${pctVal}% (${cntVal} respondents)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * Generates and downloads a valid sample CSV file formatted with all 15 questions
+     * so users can test importing immediately or use it as a template.
+     */
+    function downloadSampleCsv() {
+      const headers = SURVEY_QUESTIONS.map(q => q.text);
+      const sampleRows = [];
+
+      // Create 12 clean sample rows matching default distribution proportions
+      for (let r = 0; r < 12; r++) {
+        const row = SURVEY_QUESTIONS.map((q) => {
+          const total = q.defaultCounts.reduce((a, b) => a + b, 0) || 1;
+          // Pick option index proportionally based on row index
+          const targetShare = ((r + 0.5) / 12) * total;
+          let cumulative = 0;
+          let chosenIdx = 0;
+          for (let i = 0; i < q.defaultCounts.length; i++) {
+            cumulative += q.defaultCounts[i];
+            if (targetShare <= cumulative) {
+              chosenIdx = i;
+              break;
+            }
+          }
+          return `"${q.options[chosenIdx].label.replace(/"/g, '""')}"`;
+        });
+        sampleRows.push(row.join(','));
+      }
+
+      const csvContent = [headers.map(h => `"${h.replace(/"/g, '""')}"`).join(','), ...sampleRows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'cybersecurity_survey_sample_15q.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showStatusToast('Downloaded sample CSV template ("cybersecurity_survey_sample_15q.csv").', 'info');
+    }
+
+    /**
+     * Displays non-intrusive status notification banner (never uses alert()).
+     */
+    function showStatusToast(message, type = 'info') {
+      const toast = document.getElementById('statusToast');
+      const inner = document.getElementById('statusToastInner');
+      const text = document.getElementById('statusToastText');
+
+      if (!toast || !inner || !text) return;
+
+      text.textContent = message;
+      if (type === 'error') {
+        inner.className = 'rounded-lg border px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-3 bg-slate-900 border-slate-800 text-white';
+      } else {
+        inner.className = 'rounded-lg border px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-3 bg-emerald-50 border-emerald-200 text-emerald-900';
+      }
+      toast.classList.remove('hidden');
+    }
+
+    function hideStatusToast() {
+      const toast = document.getElementById('statusToast');
+      if (toast) toast.classList.add('hidden');
+    }
+
+    /**
+     * Mobile navigation drawer helpers.
+     */
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (!menu || !btn) return;
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    /**
+     * Highlights active navigation section link as user scrolls.
+     */
+    function bindScrollSpy() {
+      const sections = document.querySelectorAll('section[id]');
+      const navLinks = document.querySelectorAll('.nav-link');
+      if (!sections.length || !navLinks.length) return;
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          let currentId = 'home';
+          const scrollPos = window.scrollY + 110;
+
+          sections.forEach((sec) => {
+            if (sec.offsetTop <= scrollPos) {
+              currentId = sec.id;
+            }
+          });
+
+          navLinks.forEach((link) => {
+            const hrefId = (link.getAttribute('href') || '').replace('#', '');
+            if (hrefId === currentId) {
+              link.classList.add('bg-slate-900', 'text-white');
+              link.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            } else {
+              link.classList.remove('bg-slate-900', 'text-white');
+              link.classList.add('text-slate-600', 'hover:bg-slate-100');
+            }
+          });
+        },
+        { passive: true }
+      );
+    }
+
+    /**
+     * Safely escapes HTML strings before injecting into dynamic markup.
+     */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
